@@ -1,0 +1,51 @@
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@300;400;500;600;700&display=swap');
+
+@import "tailwindcss";
+
+:root {
+  --background: #030509;
+  --surface: #071525;
+  --cyan: #00c8ff;
+  --blue: #2563eb;
+  --purple: #8b5cf6;
+  --text: #f1f5f9;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: var(--background);
+  color: var(--text);
+  font-family: 'Space Grotesk', sans-serif;
+}
+
+h1, h2, h3 {
+  font-family: 'Orbitron', sans-serif;
+}
+
+::selection {
+  background: #00c8ff;
+  color: #030509;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #030509;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(#00c8ff, #8b5cf6);
+  border-radius: 10px;
+}
