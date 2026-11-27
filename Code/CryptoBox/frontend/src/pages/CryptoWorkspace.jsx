@@ -111,6 +111,65 @@ function CryptoWorkspace({ selectedAlgorithm }) {
     }
   }
 
+  function renderResult() {
+    return (
+        <div>
+
+          <label
+            htmlFor="crypto-result"
+            className="block text-xs
+              tracking-widest mb-3"
+            style={{ color }}
+          >
+            OUTPUT RESULT
+          </label>
+
+          <textarea
+
+            id="crypto-result"
+
+            value={result}
+
+            readOnly
+
+            placeholder="Your result will appear here..."
+
+            style={{
+              color: color,
+              borderColor: `${color}40`
+            }}
+
+            className="w-full h-40 resize-none
+              bg-[#030509] border rounded-xl
+              p-4 outline-none font-mono"
+          />
+
+          <button
+
+            type="button"
+
+            disabled={!result || loading}
+
+            onClick={copyResult}
+
+            style={{ color }}
+
+            className="flex items-center gap-2
+              mt-2 text-xs
+              hover:brightness-150
+              disabled:opacity-30"
+          >
+
+            <Copy size={15} />
+
+            {copied ? 'Copied!' : 'Copy result'}
+
+          </button>
+
+        </div>
+    )
+  }
+
   return (
 
     <div
@@ -178,8 +237,7 @@ function CryptoWorkspace({ selectedAlgorithm }) {
 
       {/* Message et résultat */}
 
-      <div className="grid grid-cols-1
-        md:grid-cols-2 gap-6 mt-7">
+      <div className="grid grid-cols-1 gap-6 mt-7">
 
         {/* Message */}
 
@@ -234,62 +292,6 @@ function CryptoWorkspace({ selectedAlgorithm }) {
 
         </div>
 
-        {/* Résultat */}
-
-        <div>
-
-          <label
-            htmlFor="crypto-result"
-            className="block text-xs
-              tracking-widest mb-3"
-            style={{ color }}
-          >
-            OUTPUT RESULT
-          </label>
-
-          <textarea
-
-            id="crypto-result"
-
-            value={result}
-
-            readOnly
-
-            placeholder="Your result will appear here..."
-
-            style={{
-              color: color,
-              borderColor: `${color}40`
-            }}
-
-            className="w-full h-40 resize-none
-              bg-[#030509] border rounded-xl
-              p-4 outline-none font-mono"
-          />
-
-          <button
-
-            type="button"
-
-            disabled={!result || loading}
-
-            onClick={copyResult}
-
-            style={{ color }}
-
-            className="flex items-center gap-2
-              mt-2 text-xs
-              hover:brightness-150
-              disabled:opacity-30"
-          >
-
-            <Copy size={15} />
-
-            {copied ? 'Copied!' : 'Copy result'}
-
-          </button>
-
-        </div>
 
       </div>
 
@@ -306,7 +308,7 @@ function CryptoWorkspace({ selectedAlgorithm }) {
             style={{ color }}
           >
 
-            03 — {
+            02 — {
               algorithm === 'caesar'
                 ? 'SHIFT KEY (1–25)'
                 : algorithm === 'substitution'
@@ -386,27 +388,6 @@ function CryptoWorkspace({ selectedAlgorithm }) {
             </p>
 
           )}
-
-        </div>
-
-      )}
-
-      {/* Information force brute */}
-
-      {operation === 'brute' && (
-
-        <div
-          style={{
-            color,
-            borderColor: `${color}30`,
-            backgroundColor: `${color}08`
-          }}
-
-          className="mt-7 p-4 rounded-xl
-            border text-sm"
-        >
-
-          
 
         </div>
 
@@ -540,6 +521,10 @@ function CryptoWorkspace({ selectedAlgorithm }) {
 
         </motion.button>
 
+      </div>
+
+      <div className="mt-7">
+        {renderResult()}
       </div>
 
       {/* Note */}
