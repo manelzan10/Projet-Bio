@@ -66,7 +66,7 @@ function Navbar() {
 
         {/* GitHub */}
         <motion.a
-          href="https://github.com/"
+          href="https://github.com/manelzan10/Projet-Bio"
           target="_blank"
           rel="noopener noreferrer"
           whileHover={{ scale: 1.05 }}
