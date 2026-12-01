@@ -43,6 +43,22 @@ function CryptoWorkspace({ selectedAlgorithm }) {
     })
   }
 
+  if (algorithm === 'vigenere') {
+  operations.push({
+    value: 'crack',
+    label: 'Crack',
+    icon: Search
+  })
+
+  operations.push({
+    value: 'crack_auto',
+    label: 'Auto Crack',
+    icon: Search
+  })
+  }
+  const invalidLength = operation === 'crack' &&
+    (!/^[0-9]+$/.test(key) || !Number.isSafeInteger(Number(key)) || Number(key) < 1 || Number(key) > (message.match(/[A-Z]/g) || []).length)
+
   // Réinitialisation
   function reset() {
     setMessage('')
@@ -69,7 +85,9 @@ function CryptoWorkspace({ selectedAlgorithm }) {
     }
   }
 
-  // Communication avec Flask
+
+
+    // Communication avec Flask
   async function execute() {
 
     setLoading(true)
@@ -83,17 +101,27 @@ function CryptoWorkspace({ selectedAlgorithm }) {
         algorithm,
         operation,
         message,
-        key
+        operation === 'crack_auto' ? '' : key
       )
 
-      // Résultats de la force brute
-      if (operation === 'brute') {
+      // Casseur automatique de Vigenère
+      if (operation === 'crack_auto') {
+
+        setResult(
+          `${data.message}\n\nDetected key: ${data.key}\nKey length: ${data.key_length}`
+        )
+
+      // Force brute César et casseur Vigenère
+      } else if (
+        operation === 'brute' ||
+        operation === 'crack'
+      ) {
 
         setResult(
           `${data.message}\n\nDetected key: ${data.key}`
         )
-        
 
+      // Chiffrement et déchiffrement
       } else {
 
         setResult(data)
@@ -110,6 +138,9 @@ function CryptoWorkspace({ selectedAlgorithm }) {
 
     }
   }
+  
+
+
 
   function renderResult() {
     return (
@@ -205,6 +236,7 @@ function CryptoWorkspace({ selectedAlgorithm }) {
               whileTap={{ scale: 0.95 }}
 
               onClick={() => {
+                if (algorithm === 'vigenere' && (operation === 'crack' || item.value === 'crack') && operation !== item.value) setKey('')
                 setOperation(item.value)
                 setResult('')
                 setError('')
@@ -262,12 +294,19 @@ function CryptoWorkspace({ selectedAlgorithm }) {
 
             onChange={e => {
               setMessage(
-                e.target.value
-                  .toUpperCase()
-                  .replace(/[^A-Z]/g, '')
+                algorithm === 'vigenere'
+                  ? e.target.value
+                      .toUpperCase()
+                      .normalize('NFD')
+                      .replace(/[\u0300-\u036f]/g, '')
+                  : e.target.value
+                      .toUpperCase()
+                      .replace(/[^A-Z]/g, '')
               )
+
               setResult('')
               setError('')
+              setCopied(false)
             }}
 
             placeholder="Enter your message..."
@@ -297,7 +336,7 @@ function CryptoWorkspace({ selectedAlgorithm }) {
 
       {/* Clé dynamique */}
 
-      {operation !== 'brute' && (
+      {operation !== 'brute' && operation !== 'crack_auto' && (
 
         <div className="mt-7">
 
@@ -308,8 +347,8 @@ function CryptoWorkspace({ selectedAlgorithm }) {
             style={{ color }}
           >
 
-            02 — {
-              algorithm === 'caesar'
+            {
+              operation === 'crack' ? 'KEY LENGTH' : algorithm === 'caesar'
                 ? 'SHIFT KEY (1–25)'
                 : algorithm === 'substitution'
                   ? 'SUBSTITUTION KEY (26 LETTERS)'
@@ -323,12 +362,13 @@ function CryptoWorkspace({ selectedAlgorithm }) {
             id="crypto-key"
 
             type={
-              algorithm === 'caesar'
+              (algorithm === 'caesar' || operation === 'crack')
                 ? 'number'
                 : 'text'
             }
 
-            min={algorithm === 'caesar' ? 1 : undefined}
+            min={algorithm === 'caesar' || operation === 'crack' ? 1 : undefined}
+            step={1}
 
             max={algorithm === 'caesar' ? 25 : undefined}
 
@@ -345,7 +385,7 @@ function CryptoWorkspace({ selectedAlgorithm }) {
             onChange={e => {
 
               setKey(
-                algorithm === 'caesar'
+                (algorithm === 'caesar' || operation === 'crack')
                   ? e.target.value
                   : e.target.value
                       .toUpperCase()
@@ -358,7 +398,7 @@ function CryptoWorkspace({ selectedAlgorithm }) {
             }}
 
             placeholder={
-              algorithm === 'caesar'
+              operation === 'crack' ? 'Enter the key length' : algorithm === 'caesar'
                 ? 'Enter a number from 1 to 25'
                 : algorithm === 'substitution'
                   ? 'Enter 26 unique letters'
@@ -377,6 +417,7 @@ function CryptoWorkspace({ selectedAlgorithm }) {
               font-mono"
           />
 
+          
           {/* Indication pour la substitution */}
 
           {algorithm === 'substitution' && (
@@ -392,7 +433,7 @@ function CryptoWorkspace({ selectedAlgorithm }) {
         </div>
 
       )}
-
+       
       {/* Information transposition */}
 
       {algorithm === 'transposition' && (
@@ -439,7 +480,10 @@ function CryptoWorkspace({ selectedAlgorithm }) {
           disabled={
             !message ||
             loading ||
-            (operation !== 'brute' && !key)
+            invalidLength ||
+            (operation !== 'brute' &&
+            operation !== 'crack_auto' &&
+            !key)
           }
 
           style={{
@@ -485,7 +529,13 @@ function CryptoWorkspace({ selectedAlgorithm }) {
 
             <>
               <Search size={18} />
-              RUN BRUTE FORCE
+              {
+                operation === 'crack_auto'
+                  ? 'RUN AUTO CRACK'
+                  : operation === 'crack'
+                    ? 'CRACK VIGENÈRE'
+                    : 'RUN BRUTE FORCE'
+              }
             </>
 
           )}

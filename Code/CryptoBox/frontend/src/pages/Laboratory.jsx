@@ -4,6 +4,7 @@ import { motion } from 'motion/react'
 import AlgorithmCard from '../components/crypto/AlgorithmCard'
 import CryptoModal from '../components/crypto/CryptoModal'
 
+
 const algorithms = [
   {
     id: 'caesar',
@@ -28,8 +29,17 @@ const algorithms = [
     description: 'Rearrange the order.',
     image: '/images/transposition.png',
     color: '#60a5fa'
+  },
+  {
+    id: 'vigenere',
+    number: '04',
+    title: 'Vigenère Cipher',
+    description: 'Unlock the power of the key.',
+    image: '/images/vigenere.png',
+    color: '#f472b6'
   }
 ]
+
 
 function Laboratory() {
 
@@ -82,8 +92,8 @@ function Laboratory() {
 
       {/* Galerie des algorithmes */}
       <div className="relative grid grid-cols-1
-        sm:grid-cols-2 lg:grid-cols-3
-        gap-8 max-w-[850px]
+        sm:grid-cols-2 lg:grid-cols-4
+        gap-8 max-w-[1200px]
         mx-auto justify-items-center">
 
         {algorithms.map(algo => (
