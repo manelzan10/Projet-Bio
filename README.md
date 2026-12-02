@@ -38,7 +38,7 @@ L'application propose également des fonctionnalités de cassage automatique pou
 
 ### Menu du laboratoire
 
-![Menu du laboratoire](Projet-Bio-main\Projet-Bio-main\Code\CryptoBox\frontend\public\images_crypto\images_crypto\menu.png)
+![Menu du laboratoire](Code\CryptoBox\frontend\public\images_crypto\images_crypto\menu.png)
 
 ### Chiffrement de César
 
