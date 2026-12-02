@@ -44,29 +44,29 @@ L'application propose également des fonctionnalités de cassage automatique pou
 
 | Chiffrement | Déchiffrement | Brute force |
 |:-----------:|:-------------:|:-----------:|
-| ![César - chiffrement](Code/CryptoBox/frontend/public/images_crypto/caesar-encrypt.png) | ![César - déchiffrement](Code/CryptoBox/frontend/public/images_crypto/caesar-decrypt.png) | ![César - brute force](Code/CryptoBox/frontend/public/images_crypto/caesar-brute-force.png) |
+| ![César - chiffrement](Code/CryptoBox/frontend/public/images_crypto/images_crypto/caesar-encrypt.png) | ![César - déchiffrement](Code/CryptoBox/frontend/public/images_crypto/caesar-decrypt.png) | ![César - brute force](Code/CryptoBox/frontend/public/images_crypto/images_crypto/caesar-brute-force.png) |
 
 ### Chiffrement par substitution
 
 | Chiffrement | Déchiffrement | Clé invalide |
 |:-----------:|:-------------:|:------------:|
-| ![Substitution - chiffrement](Code/CryptoBox/frontend/public/images_crypto/substitution-encrypt.png) | ![Substitution - déchiffrement](Code/CryptoBox/frontend/public/images_crypto/substitution-decrypt.png) | ![Substitution - clé invalide](Code/CryptoBox/frontend/public/images_crypto/substitution-invalid-key.png) |
+| ![Substitution - chiffrement](Code/CryptoBox/frontend/public/images_crypto/images_crypto/substitution-encrypt.png) | ![Substitution - déchiffrement](Code/CryptoBox/frontend/public/images_crypto/images_crypto/substitution-decrypt.png) | ![Substitution - clé invalide](Code/CryptoBox/frontend/public/images_crypto/images_crypto/substitution-invalid-key.png) |
 
 ### Chiffrement par transposition
 
 | Chiffrement | Déchiffrement |
 |:-----------:|:-------------:|
-| ![Transposition - chiffrement](Code/CryptoBox/frontend/public/images_crypto/transposition-encrypt.png) | ![Transposition - déchiffrement](Code/CryptoBox/frontend/public/images_crypto/transposition-decrypt.png) |
+| ![Transposition - chiffrement](Code/CryptoBox/frontend/public/images_crypto/images_crypto/transposition-encrypt.png) | ![Transposition - déchiffrement](Code/CryptoBox/frontend/public/images_crypto/images_crypto/transposition-decrypt.png) |
 
 ### Chiffrement de Vigenère
 
 | Chiffrement | Déchiffrement |
 |:-----------:|:-------------:|
-| ![Vigenère - chiffrement](Code/CryptoBox/frontend/public/images_crypto/vigenere-encrypt.png) | ![Vigenère - déchiffrement](Code/CryptoBox/frontend/public/images_crypto/vigenere-decrypt.png) |
+| ![Vigenère - chiffrement](Code/CryptoBox/frontend/public/images_crypto/images_crypto/vigenere-encrypt.png) | ![Vigenère - déchiffrement](Code/CryptoBox/frontend/public/images_crypto/images_crypto/vigenere-decrypt.png) |
 
 | Cassage avec longueur de clé | Cassage automatique |
 |:----------------------------:|:-------------------:|
-| ![Vigenère - crack](Code/CryptoBox/frontend/public/images_crypto/vigenere-crack.png) | ![Vigenère - auto crack](Code/CryptoBox/frontend/public/images_crypto/vigenere-auto-crack.png) |
+| ![Vigenère - crack](Code/CryptoBox/frontend/public/images_crypto/images_crypto/vigenere-crack.png) | ![Vigenère - auto crack](Code/CryptoBox/frontend/public/images_crypto/images_crypto/vigenere-auto-crack.png) |
 
 ## Technologies utilisées
 
