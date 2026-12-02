@@ -44,7 +44,7 @@ L'application propose également des fonctionnalités de cassage automatique pou
 
 | Chiffrement | Déchiffrement | Brute force |
 |:-----------:|:-------------:|:-----------:|
-| ![César - chiffrement](Projet-Bio-main\Projet-Bio-main\Code\CryptoBox\frontend\public\images_crypto/caesar-encrypt.png) | ![César - déchiffrement](Projet-Bio-main\Projet-Bio-main\Code\CryptoBox\frontend\public\images_crypto/caesar-decrypt.png) | ![César - brute force](Projet-Bio-main\Projet-Bio-main\Code\CryptoBox\frontend\public\images_crypto/caesar-brute-force.png) |
+| ![César - chiffrement](Code\CryptoBox\frontend\public\images_crypto/caesar-encrypt.png) | ![César - déchiffrement](Code\CryptoBox\frontend\public\images_crypto/caesar-decrypt.png) | ![César - brute force](Code\CryptoBox\frontend\public\images_crypto/caesar-brute-force.png) |
 
 ### Chiffrement par substitution
 
