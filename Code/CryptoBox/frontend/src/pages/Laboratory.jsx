@@ -35,9 +35,27 @@ const algorithms = [
     number: '04',
     title: 'Vigenère Cipher',
     description: 'Unlock the power of the key.',
-    image: '/images/vigenere.png',
+    image: '/images/vigenere.svg',
     color: '#f472b6'
+  },
+  {
+    id: 'rsa',
+    number: '05',
+    title: 'RSA Cipher',
+    description: 'Public and private keys.',
+    image: '/images/rsa.svg',
+    color: '#22d3ee'
+  },
+  {
+    id: 'sha256',
+    number: '06',
+    title: 'SHA-256 Hash',
+    description: 'Fingerprint any data.',
+    image: '/images/sha256.svg',
+    color: '#34d399'
   }
+
+
 ]
 
 
