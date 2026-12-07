@@ -1,3 +1,4 @@
+
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 from algorithms import caesar, substitution, transposition, vigenere, rsa, hashing
@@ -186,14 +187,20 @@ def to_int(value, name):
 
 
 def to_numbers(value):
-    # Accepte "1 2 27" ou [1, 2, 27]
-    if isinstance(value, str):
-        value = value.replace(",", " ").split()
+    # Accepte "1 2 27", "1, 2, 27", des retours à la ligne, des tabulations
+    # ou une liste [1, 2, 27] : tout ce qui n'est pas un chiffre sépare les nombres
+    if isinstance(value, list):
+        value = " ".join(str(item) for item in value)
 
-    if not isinstance(value, list) or not value:
+    if not isinstance(value, str):
         raise ValueError("Ciphertext must be a list of numbers")
 
-    return [to_int(item, "Ciphertext value") for item in value]
+    numbers = [int(item) for item in re.findall(r"\d+", value)]
+
+    if not numbers:
+        raise ValueError("Ciphertext must contain at least one number")
+
+    return numbers
 
 
 @app.route("/api/rsa", methods=["POST"])
