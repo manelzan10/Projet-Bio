@@ -72,25 +72,27 @@ L'objectif du projet est de comprendre et d'expérimenter les différents mécan
 |:----------------------------:|:-------------------:|
 | ![Vigenère - crack](Code/CryptoBox/frontend/public/images_crypto/images_crypto/vigenere-crack.png) | ![Vigenère - auto crack](Code/CryptoBox/frontend/public/images_crypto/images_crypto/vigenere-auto-crack.png) |
 
+
 ### Chiffrement RSA
 
 | Génération des clés | Chiffrement |
 |:-------------------:|:-----------:|
-| ![RSA - génération des clés](Code/CryptoBox/frontend/public/images_crypto/images_crypto/rsa_key.webp) | ![RSA - chiffrement](Code/CryptoBox/frontend/public/images_crypto/images_crypto/rsa_encrypt.webp) |
+| ![RSA - génération des clés](Code/CryptoBox/frontend/public/images_crypto/images_crypto/rsa_key.png) | ![RSA - chiffrement](Code/CryptoBox/frontend/public/images_crypto/images_crypto/rsa_encrypt.png) |
 
 | Déchiffrement | Cassage RSA |
 |:-------------:|:-----------:|
-| ![RSA - déchiffrement](Code/CryptoBox/frontend/public/images_crypto/images_crypto/rsa_decrypt.webp) | ![RSA - cassage](Code/CryptoBox/frontend/public/images_crypto/images_crypto/rsa_crack.webp) |
+| ![RSA - déchiffrement](Code/CryptoBox/frontend/public/images_crypto/images_crypto/rsa_decrypt.png) | ![RSA - cassage](Code/CryptoBox/frontend/public/images_crypto/images_crypto/rsa_crack.png) |
 
 ### SHA-256 Hash
 
 | Hachage de texte | Hachage de fichier |
 |:----------------:|:------------------:|
-| ![SHA-256 - texte](Code/CryptoBox/frontend/public/images_crypto/images_crypto/hash_text.webp) | ![SHA-256 - fichier](Code/CryptoBox/frontend/public/images_crypto/images_crypto/hash_fichier.webp) |
+| ![SHA-256 - texte](Code/CryptoBox/frontend/public/images_crypto/images_crypto/hash_text.png) | ![SHA-256 - fichier](Code/CryptoBox/frontend/public/images_crypto/images_crypto/hash_fichier.png) |
 
 | Comparaison de fichiers | Recherche de mot de passe |
 |:-----------------------:|:-------------------------:|
-| ![SHA-256 - comparaison](Code/CryptoBox/frontend/public/images_crypto/images_crypto/hash_deux_fichiers.webp) | ![SHA-256 - recherche de mot de passe](Code/CryptoBox/frontend/public/images_crypto/images_crypto/hash_psw.webp) |
+| ![SHA-256 - comparaison](Code/CryptoBox/frontend/public/images_crypto/images_crypto/hash_deux_fichiers.png) | ![SHA-256 - recherche de mot de passe](Code/CryptoBox/frontend/public/images_crypto/images_crypto/hash_psw.png) |
+
 
 ---
 
