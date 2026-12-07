@@ -3,8 +3,21 @@ import { useEffect } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
 import { X } from 'lucide-react'
 import CryptoWorkspace from '../../pages/CryptoWorkspace'
+import RsaWorkspace from '../../pages/RsaWorkspace'
+import HashWorkspace from '../../pages/HashWorkspace'
+
+// Espace de travail propre à chaque algorithme
+// (les algorithmes absents de cette liste utilisent CryptoWorkspace)
+const workspaces = {
+  rsa: RsaWorkspace,
+  sha256: HashWorkspace
+}
 
 function CryptoModal({ algorithm, onClose }) {
+
+  const Workspace = algorithm
+    ? (workspaces[algorithm.id] || CryptoWorkspace)
+    : null
 
   useEffect(() => {
 
@@ -142,7 +155,7 @@ function CryptoModal({ algorithm, onClose }) {
             </div>
 
             {/* Espace de chiffrement */}
-            <CryptoWorkspace
+            <Workspace
               key={algorithm.id}
               selectedAlgorithm={algorithm}
             />
