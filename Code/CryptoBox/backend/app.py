@@ -1,7 +1,6 @@
-
 from flask import Flask, request, jsonify
 from flask_cors import CORS
-from algorithms import caesar, substitution, transposition, vigenere
+from algorithms import caesar, substitution, transposition, vigenere, rsa, hashing
 import re
 
 # Initialisation de Flask
@@ -175,6 +174,168 @@ def crypto():
             "success": False,
             "error": str(error)
         }), 400
+
+
+# ---------- TP3 : RSA jouet ----------
+
+def to_int(value, name):
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        raise ValueError(f"{name} must be an integer")
+
+
+def to_numbers(value):
+    # Accepte "1 2 27" ou [1, 2, 27]
+    if isinstance(value, str):
+        value = value.replace(",", " ").split()
+
+    if not isinstance(value, list) or not value:
+        raise ValueError("Ciphertext must be a list of numbers")
+
+    return [to_int(item, "Ciphertext value") for item in value]
+
+
+@app.route("/api/rsa", methods=["POST"])
+def rsa_route():
+
+    try:
+        data = request.get_json(silent=True)
+
+        if not isinstance(data, dict):
+            raise ValueError("Invalid JSON data")
+
+        operation = data.get("operation")
+
+        # Fabriquer les clés : p, q, e -> n, phi, d
+        if operation == "keys":
+            result = rsa.generate_keys(
+                to_int(data.get("p"), "p"),
+                to_int(data.get("q"), "q"),
+                to_int(data.get("e"), "e")
+            )
+
+        # Chiffrer un mot (une lettre = un nombre)
+        elif operation == "encrypt":
+            message = str(data.get("message", "")).upper()
+
+            if not re.fullmatch(r"[A-Z]+", message):
+                raise ValueError("Message must contain only letters A-Z")
+
+            result = rsa.encrypt_word(
+                message,
+                to_int(data.get("e"), "e"),
+                to_int(data.get("n"), "n")
+            )
+
+        # Déchiffrer avec la clé privée (n, d)
+        elif operation == "decrypt":
+            result = rsa.decrypt_numbers(
+                to_numbers(data.get("numbers")),
+                to_int(data.get("d"), "d"),
+                to_int(data.get("n"), "n")
+            )
+
+        # Casser RSA avec la clé publique (n, e)
+        elif operation == "crack":
+            result = rsa.crack(
+                to_int(data.get("n"), "n"),
+                to_int(data.get("e"), "e"),
+                to_numbers(data.get("numbers"))
+            )
+
+        else:
+            raise ValueError("Invalid operation")
+
+        return jsonify({"success": True, "result": result})
+
+    except (ValueError, TypeError) as error:
+
+        return jsonify({
+            "success": False,
+            "error": str(error)
+        }), 400
+
+
+# ---------- TP3 : empreintes SHA-256 ----------
+
+@app.route("/api/hash", methods=["POST"])
+def hash_route():
+
+    try:
+        data = request.get_json(silent=True)
+
+        if not isinstance(data, dict):
+            raise ValueError("Invalid JSON data")
+
+        operation = data.get("operation")
+
+        # Empreinte d'un texte (le texte vide est autorisé)
+        if operation == "text":
+            text = data.get("message", "")
+
+            if not isinstance(text, str):
+                raise ValueError("Message must be a string")
+
+            result = hashing.hash_text(text)
+
+        # Bonus : retrouver un mot de passe de 4 lettres
+        elif operation == "bruteforce":
+            target = str(data.get("hash", "")).strip().lower()
+
+            if not re.fullmatch(r"[0-9a-f]{64}", target):
+                raise ValueError("Invalid SHA-256 hash")
+
+            result = hashing.crack_password(target)
+
+            if result is None:
+                raise ValueError("No 4-letter password matches this hash")
+
+        else:
+            raise ValueError("Invalid operation")
+
+        return jsonify({"success": True, "result": result})
+
+    except (ValueError, TypeError) as error:
+
+        return jsonify({
+            "success": False,
+            "error": str(error)
+        }), 400
+
+
+# Empreinte d'un fichier envoyé depuis le navigateur
+@app.route("/api/hash/file", methods=["POST"])
+def hash_file_route():
+
+    uploaded = request.files.get("file")
+
+    if uploaded is None:
+        return jsonify({"success": False, "error": "File is required"}), 400
+
+    return jsonify({
+        "success": True,
+        "result": hashing.hash_file(uploaded.stream)
+    })
+
+
+# Comparaison de deux fichiers : identiques ou modifiés ?
+@app.route("/api/hash/compare", methods=["POST"])
+def hash_compare_route():
+
+    first = request.files.get("file1")
+    second = request.files.get("file2")
+
+    if first is None or second is None:
+        return jsonify({
+            "success": False,
+            "error": "Two files are required"
+        }), 400
+
+    return jsonify({
+        "success": True,
+        "result": hashing.compare_files(first.stream, second.stream)
+    })
 
 
 # Démarrage du serveur
