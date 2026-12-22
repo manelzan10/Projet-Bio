@@ -28,6 +28,10 @@ def score(trace, empreinte):
     h, w = t.shape
     meilleur = -1
 
+    meilleure_position = None
+    meilleures_dimensions = None
+    meilleur_angle = None
+
     for angle in range(-60, 61, 3):
 
         M = cv2.getRotationMatrix2D(
@@ -45,10 +49,66 @@ def score(trace, empreinte):
             e, centre, cv2.TM_CCOEFF_NORMED
         )
 
-        meilleur = max(meilleur, res.max())
+        _, max_val, _, max_loc = cv2.minMaxLoc(res)
 
-    return meilleur
+        if max_val > meilleur:
 
+            meilleur = max_val
+            meilleure_position = max_loc
+            meilleures_dimensions = centre.shape
+            meilleur_angle = angle
+
+    return (
+        meilleur,
+        meilleure_position,
+        meilleures_dimensions,
+        meilleur_angle
+    )
+
+
+def annoter_empreinte(trace, fichier):
+
+    empreinte = cv2.imread(str(fichier), 0)
+
+    if empreinte is None:
+        print("Erreur de chargement de l'empreinte.")
+        return
+
+    valeur, position, dimensions, angle = score(
+        trace, empreinte
+    )
+
+    x, y = position
+    h, w = dimensions
+
+    # Revenir aux dimensions originales
+    x = x * 2
+    y = y * 2
+    w = w * 2
+    h = h * 2
+
+    # Convertir en couleur
+    image = cv2.cvtColor(
+        empreinte, cv2.COLOR_GRAY2BGR
+    )
+
+    # Dessiner le rectangle rouge
+    cv2.rectangle(
+        image,
+        (x, y),
+        (x + w, y + h),
+        (0, 0, 255),
+        3
+    )
+
+    # Enregistrer l'image annotee
+    sortie = BASE_DIR / "resultats" / "coupable_annote.png"
+
+    cv2.imwrite(str(sortie), image)
+
+    print("\n===== BONUS =====")
+    print("Angle :", angle)
+    print("Image annotee :", sortie)
 
 # Charger la trace en niveaux de gris
 trace = cv2.imread(str(TRACE_PATH), 0)
@@ -71,7 +131,7 @@ for fichier in EMPREINTES_DIR.glob("*.png"):
 
     team, cle = fichier.stem.split("_", 1)
 
-    valeur = score(trace, empreinte)
+    valeur, _, _, _ = score(trace, empreinte)
 
     resultats.append((team, cle, valeur))
 
@@ -100,8 +160,12 @@ if resultats and resultats[0][2] > SEUIL:
     print("Cle Vigenere :", cle)
     print("Score :", valeur)
 
+    # Bonus : annotation de l'empreinte
+    fichier_coupable = EMPREINTES_DIR / f"{team}_{cle}.png"
 
-    # Réutiliser le déchiffrement du TP2
+    annoter_empreinte(trace, fichier_coupable)
+
+        # Réutiliser le déchiffrement du TP2
     message_clair = decrypt(MESSAGE, cle)
 
     print("\n===== MESSAGE DECHIFFRE =====")
