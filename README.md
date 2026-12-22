@@ -993,6 +993,335 @@ Les implémentations pédagogiques présentées ne doivent pas être utilisées 
 
 ---
 
+
+---
+
+# Enquête BSD — Identification d'une empreinte digitale et déchiffrement Vigenère
+
+## 1. Présentation de l'enquête
+
+Dans le cadre de l'interrogation de BSD, nous avons réalisé une enquête informatique visant à identifier le propriétaire d'une empreinte digitale partielle retrouvée sur une clé USB, puis à déchiffrer un message secret.
+
+L'enquête combine deux domaines :
+
+- **Traitement d'images :** comparaison d'une empreinte partielle avec plusieurs empreintes digitales complètes à l'aide de Python et OpenCV.
+- **Cryptographie :** déchiffrement d'un message avec l'algorithme de Vigenère en utilisant la clé associée au suspect identifié.
+
+L'objectif est de retrouver le coupable, d'obtenir sa clé de chiffrement et de découvrir le code secret.
+
+## 2. Environnement et outils utilisés
+
+Les outils utilisés pour cette partie sont :
+
+- Python : programmation de l'enquête.
+- OpenCV (`cv2`) : traitement et comparaison des images.
+- pathlib : gestion des chemins des fichiers.
+- Algorithme de Vigenère : déchiffrement du message secret.
+
+Installation de la bibliothèque OpenCV :
+
+```bash
+pip install opencv-python
+```
+
+## 3. Organisation des fichiers
+
+Les fichiers de l'enquête sont organisés de la manière suivante :
+
+```text
+backend/
+│
+├── vigenere.py
+│
+└── enquete/
+    ├── __init__.py
+    ├── enquete.py
+    │
+    ├── empreintes/
+    │   ├── team21_AMANDE.png
+    │   ├── team20_POIVRIER.png
+    │   ├── team34_GLYCINE.png
+    │   ├── team44_EBENE.png
+    │   └── ...
+    │
+    └── resultats/
+        ├── trace.png
+        └── coupable_annote.png
+```
+
+- `enquete.py` : programme principal de l'enquête.
+- `empreintes/` : contient les empreintes digitales des équipes.
+- `resultats/trace.png` : contient l'empreinte partielle retrouvée sur la clé USB.
+- `resultats/coupable_annote.png` : contient l'empreinte du coupable avec la zone correspondante annotée.
+- `vigenere.py` : contient la fonction de déchiffrement Vigenère.
+
+## 4. Méthode de comparaison des empreintes
+
+### 4.1. Chargement des images
+
+Les images sont chargées en niveaux de gris avec OpenCV :
+
+```python
+trace = cv2.imread(str(TRACE_PATH), 0)
+empreinte = cv2.imread(str(fichier), 0)
+```
+
+Le paramètre `0` permet de charger les images en niveaux de gris afin de simplifier leur traitement.
+
+### 4.2. Réduction des dimensions
+
+Les deux images sont redimensionnées à 50 % de leur taille initiale :
+
+```python
+t = cv2.resize(trace, None, fx=0.5, fy=0.5)
+e = cv2.resize(empreinte, None, fx=0.5, fy=0.5)
+```
+
+Cette opération permet de réduire le coût des calculs.
+
+### 4.3. Recherche par rotation
+
+L'empreinte partielle peut être tournée par rapport à l'empreinte complète.
+
+Pour tenir compte de cette différence d'orientation, le programme teste plusieurs angles de rotation allant de -60° à +60°, avec un pas de 3°.
+
+```python
+for angle in range(-60, 61, 3):
+    M = cv2.getRotationMatrix2D(
+        (w/2, h/2), angle, 1
+    )
+```
+
+Pour chaque angle, l'image est tournée avec `cv2.warpAffine()`.
+
+### 4.4. Extraction de la zone centrale
+
+Après rotation, seule la partie centrale de la trace est conservée :
+
+```python
+centre = r[h//4:3*h//4, w//4:3*w//4]
+```
+
+Cela permet de limiter l'influence du fond gris de la clé USB.
+
+### 4.5. Calcul du score de similarité
+
+La comparaison est réalisée avec :
+
+```python
+res = cv2.matchTemplate(
+    e, centre, cv2.TM_CCOEFF_NORMED
+)
+```
+
+La méthode `TM_CCOEFF_NORMED` permet de calculer un score de corrélation normalisé entre la trace et l'empreinte complète.
+
+Le meilleur score obtenu parmi toutes les rotations est conservé :
+
+```python
+meilleur = max(meilleur, res.max())
+```
+
+Le score final représente la meilleure similarité détectée entre les deux images.
+
+## 5. Identification du coupable
+
+Le seuil imposé par l'enseignant est :
+
+**Seuil = 0,60**
+
+La règle de décision est la suivante :
+
+- Si le score est strictement supérieur à 0,60, l'empreinte est considérée comme une correspondance.
+- Si aucun score ne dépasse 0,60 et que le carnet est complet, la réponse est `INCONNU`.
+
+Les résultats sont ensuite triés par ordre décroissant afin d'identifier la meilleure correspondance.
+
+### 5.1. Tableau des résultats obtenus
+
+Voici les scores obtenus lors de l'exécution du programme :
+
+| Équipe | Clé | Score |
+|---|---|---:|
+| Team 21 | AMANDE | **0.7519** |
+| Team 20 | POIVRIER | 0.3378 |
+| Team 34 | GLYCINE | 0.3207 |
+| Team 44 | EBENE | 0.3084 |
+| Team 2 | SAFRAN | 0.2908 |
+| Team 38 | ERABLE | 0.2777 |
+| Team 49 | PIMENT | 0.2717 |
+| Team 40 | PEUPLIER | 0.2711 |
+| Team 11 | FIGUIER | 0.2680 |
+| Team 50 | CORIANDRE | 0.2592 |
+| Team 27 | COTON | 0.2484 |
+| Team 26 | MYRTILLE | 0.2480 |
+| Team 9 | CANNELLE | 0.2448 |
+| Team 7 | NOISETTE | 0.2407 |
+| Team 23 | CERISIER | 0.2407 |
+| Team 19 | ORANGER | 0.2339 |
+| Team 18 | BASILIC | 0.2335 |
+| Team 35 | ORCHIDEE | 0.2308 |
+| Team 3 | TAMARIN | 0.2286 |
+| Team 45 | MELEZE | 0.2257 |
+| Team 13 | GINGEMBRE | 0.2225 |
+| Team 14 | VANILLE | 0.2210 |
+| Team 17 | ROMARIN | 0.2166 |
+| Team 36 | SAPIN | 0.2136 |
+| Team 25 | FRAMBOISE | 0.2082 |
+| Team 29 | LILAS | 0.1893 |
+
+### 5.2. Interprétation des résultats
+
+Le meilleur score obtenu est :
+
+**Team 21 : 0.7519**
+
+Puisque :
+
+0.7519 > 0.60
+
+L'empreinte correspond à celle de la Team 21.
+
+La clé associée à cette équipe est :
+
+```text
+AMANDE
+```
+
+Toutes les autres équipes ont obtenu un score inférieur au seuil fixé.
+
+La Team 21 est donc identifiée comme le coupable.
+
+## 6. Analyse des pièges
+
+L'exercice présente deux pièges possibles :
+
+### 6.1. Le faux jumeau
+
+Un faux jumeau est une empreinte qui présente une ressemblance avec la trace, mais dont le score reste inférieur au seuil de 0,60.
+
+Il ne faut donc pas identifier un suspect uniquement à partir d'une ressemblance visuelle.
+
+Dans nos résultats, seule la Team 21 dépasse le seuil. Les autres empreintes sont écartées par la règle de décision.
+
+### 6.2. Le faux doigt
+
+Le faux doigt correspond à une trace qui n'appartient à aucune équipe de la promotion.
+
+Dans ce cas, si toutes les empreintes ont été récupérées et qu'aucun score ne dépasse 0,60, la réponse doit être `INCONNU`.
+
+Dans notre enquête, ce cas ne s'est pas produit puisque la Team 21 a obtenu un score supérieur au seuil.
+
+## 7. Déchiffrement du message avec Vigenère
+
+Après avoir identifié le coupable, nous récupérons sa clé :
+
+```text
+AMANDE
+```
+
+Cette clé est utilisée pour déchiffrer le message chiffré propre à la Team 25.
+
+### 7.1. Message chiffré
+
+```text
+UZ CBQWEUL QH HEFEPWMVQ : CBPTADEM WSUVOHUW,
+NQ DRYMNQZ WDQAUS. YH GOPE RVX CXEZHRTUNR.
+```
+
+### 7.2. Principe du déchiffrement
+
+Le déchiffrement utilise la formule de Vigenère :
+
+$$P_i = (C_i - K_i) \mod 26$$
+
+Avec :
+
+- P : lettre du message original.
+- C : lettre du message chiffré.
+- K : lettre correspondante de la clé.
+- mod 26 : opération modulo 26.
+
+La fonction `decrypt()` déjà développée dans notre projet CryptoBox est réutilisée pour effectuer cette opération.
+
+```python
+message_clair = decrypt(MESSAGE, cle)
+```
+
+### 7.3. Message déchiffré
+
+Après application de la clé `AMANDE`, le programme affiche :
+
+```text
+UN CONSEIL DE DETECTIVE : COMPAREZ TOUJOURS,
+NE DEVINEZ JAMAIS. LE CODE EST CLEMENTINE.
+```
+
+Le code secret obtenu est donc :
+
+```text
+CLEMENTINE
+```
+
+## 8. Annotation de l'empreinte du coupable (Bonus)
+
+Pour compléter l'analyse, le programme génère une image annotée indiquant la zone de l'empreinte de la Team 21 correspondant à la trace retrouvée sur la clé USB.
+
+L'angle de rotation correspondant à la meilleure comparaison est :
+
+**Angle : 24°**
+
+Image générée :
+
+`enquete/resultats/coupable_annote.png`
+
+Cette annotation permet de visualiser la zone de correspondance entre l'empreinte partielle et l'empreinte complète du suspect.
+
+## 9. Exécution du programme
+
+Pour lancer l'enquête, il faut se placer dans le dossier Backend et activer l'environnement virtuel.
+
+### Sous Windows (PowerShell)
+
+```powershell
+cd Code/CryptoBox/backend
+
+.\venv\Scripts\Activate.ps1
+
+python -m enquete.enquete
+```
+
+Le programme affiche automatiquement :
+
+1. Le tableau des scores de toutes les empreintes.
+2. Le nom du suspect identifié.
+3. Sa clé de Vigenère.
+4. Le message déchiffré.
+5. Le flag final.
+
+## 10. Conclusion de l'enquête
+
+Cette enquête nous a permis de mettre en pratique le traitement d'images et la cryptographie au sein d'un même programme Python.
+
+Grâce à OpenCV, nous avons comparé une empreinte partielle avec les empreintes des différentes équipes en testant plusieurs orientations et en calculant un score de similarité.
+
+Le meilleur résultat obtenu est celui de la Team 21, avec un score de 0.7519, supérieur au seuil de 0.60.
+
+La clé `AMANDE` a ensuite permis de déchiffrer le message avec Vigenère.
+
+**Résultat final :**
+
+- Équipe identifiée : Team 21
+- Clé utilisée : AMANDE
+- Code obtenu : CLEMENTINE
+- Flag : `BSD{CLEMENTINE}`
+
+Cette expérience montre l'importance de comparer les résultats à l'aide de mesures objectives plutôt que de se fier uniquement à une ressemblance visuelle.
+
+---
+
+
+
 ## Auteurs
 
 **Équipe TwinMinds**
